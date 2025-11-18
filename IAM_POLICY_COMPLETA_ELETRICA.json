@@ -1,0 +1,29 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "QBusinessReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "qbusiness:ListApplications",
+        "qbusiness:GetApplication",
+        "qbusiness:ListIndices",
+        "qbusiness:GetIndex",
+        "qbusiness:ListDataSources",
+        "qbusiness:GetDataSource",
+        "qbusiness:ListDataSourceSyncJobs"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CostExplorerReadOnly",
+      "Effect": "Allow",
+      "Action": [
+        "ce:GetCostAndUsage",
+        "ce:GetCostForecast"
+      ],
+      "Resource": "*"
+    }
+  ]
+}
+
