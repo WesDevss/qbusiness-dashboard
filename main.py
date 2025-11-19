@@ -384,9 +384,11 @@ def get_cost_forecast(
         
         forecast_total = 0.0
         daily_forecast = []
-        
+        unit = response.get('Total', {}).get('Unit', 'USD')
+
         for result in response.get('ForecastResultsByTime', []):
-            cost = float(result.get('MeanValue', 0))
+            mean_value = result.get('MeanValue', 0) or 0
+            cost = float(mean_value)
             forecast_total += cost
             daily_forecast.append({
                 'date': result.get('TimePeriod', {}).get('Start'),
@@ -395,7 +397,7 @@ def get_cost_forecast(
         
         return {
             'forecast_total': round(forecast_total, 2),
-            'currency': response.get('ForecastResultsByTime', [{}])[0].get('MeanValue', {}).get('Unit', 'USD') if response.get('ForecastResultsByTime') else 'USD',
+            'currency': unit,
             'period': {
                 'start': start_date.strftime('%Y-%m-%d'),
                 'end': end_date.strftime('%Y-%m-%d'),
