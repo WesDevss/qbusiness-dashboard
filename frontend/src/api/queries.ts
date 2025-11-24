@@ -264,6 +264,35 @@ export interface UsageMetrics {
   period_days: number
 }
 
+export interface AlertsResponse {
+  generated_at: string
+  thresholds: {
+    daily_usd: number
+    monthly_usd: number
+    forecast_days: number
+  }
+  sections: {
+    daily_cost: {
+      status: 'ok' | 'alert' | string
+      total: number
+      currency: string
+      data: CostData
+    }
+    monthly_cost: {
+      status: 'ok' | 'alert' | string
+      total: number
+      currency: string
+      data: CostData
+    }
+    forecast: {
+      status: 'ok' | 'alert' | string
+      forecast_total: number
+      currency: string
+      data: CostForecast
+    }
+  }
+}
+
 export const useCurrentCost = (days: number = 7) => {
   return useQuery<CostData>({
     queryKey: ['costs', 'current', days],
@@ -300,6 +329,17 @@ export const useUsageMetrics = (days: number = 7) => {
       return data
     },
     refetchInterval: 60000, // 1 minuto
+  })
+}
+
+export const useAlerts = () => {
+  return useQuery<AlertsResponse>({
+    queryKey: ['alerts-status'],
+    queryFn: async () => {
+      const { data } = await api.get<AlertsResponse>('/alerts/status')
+      return data
+    },
+    refetchInterval: 60000,
   })
 }
 

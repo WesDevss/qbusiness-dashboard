@@ -19,6 +19,11 @@ CORS_ORIGINS_STR = os.getenv("CORS_ORIGINS", "")
 # Se CORS_ORIGINS não estiver definido, aceita qualquer origem (para facilitar deploy)
 CORS_ORIGINS = CORS_ORIGINS_STR.split(",") if CORS_ORIGINS_STR else ["*"]
 
+# Limites de alerta (podem ser configurados sem custo extra)
+ALERT_COST_DAILY = float(os.getenv("ALERT_COST_DAILY", "3"))
+ALERT_COST_MONTHLY = float(os.getenv("ALERT_COST_MONTHLY", "50"))
+ALERT_FORECAST_DAYS = int(os.getenv("ALERT_FORECAST_DAYS", "30"))
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=CORS_ORIGINS,
@@ -113,6 +118,10 @@ def root():
             "data_source_detail": "/data-sources/{data_source_id}?application_id=xxx&index_id=xxx",
             "sync_jobs": "/data-sources/{data_source_id}/sync-jobs?application_id=xxx&index_id=xxx",
             "sync_job_detail": "/sync-jobs/{sync_job_id}?application_id=xxx&index_id=xxx&data_source_id=xxx",
+            "costs_current": "/costs/current?days=7",
+            "costs_forecast": "/costs/forecast?days=30",
+            "costs_usage": "/costs/usage?days=7",
+            "alerts_status": "/alerts/status"
         },
         "documentation": "/docs",
         "health": "/health"
@@ -438,6 +447,66 @@ def get_cost_forecast(
                 'note': f'Previsão de custos não disponível. Cost Explorer precisa de dados históricos. Erro: {error_message}'
             }
         raise HTTPException(status_code=400, detail=f'Erro ao buscar previsão: {error_message}')
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+def evaluate_cost_alerts(ce_client):
+    """
+    Avalia limites diários e mensais sem gerar custos extras.
+    """
+    # Custo do último dia (aproximação diária)
+    daily_cost_data = get_current_cost(days=1, ce_client=ce_client)
+    daily_cost = daily_cost_data.get('total_cost', 0)
+    daily_status = "alert" if daily_cost >= ALERT_COST_DAILY else "ok"
+
+    # Custo acumulado nos últimos 30 dias (aproximação mensal)
+    monthly_cost_data = get_current_cost(days=30, ce_client=ce_client)
+    monthly_cost = monthly_cost_data.get('total_cost', 0)
+    monthly_status = "alert" if monthly_cost >= ALERT_COST_MONTHLY else "ok"
+
+    # Forecast usando o Cost Explorer
+    forecast_data = get_cost_forecast(days=ALERT_FORECAST_DAYS, ce_client=ce_client)
+    forecast_total = forecast_data.get('forecast_total', 0)
+    forecast_status = "alert" if forecast_total >= ALERT_COST_MONTHLY else "ok"
+
+    return {
+        "generated_at": datetime.utcnow().isoformat() + "Z",
+        "thresholds": {
+            "daily_usd": ALERT_COST_DAILY,
+            "monthly_usd": ALERT_COST_MONTHLY,
+            "forecast_days": ALERT_FORECAST_DAYS
+        },
+        "sections": {
+            "daily_cost": {
+                "status": daily_status,
+                "total": daily_cost,
+                "currency": daily_cost_data.get('currency', 'USD'),
+                "data": daily_cost_data
+            },
+            "monthly_cost": {
+                "status": monthly_status,
+                "total": monthly_cost,
+                "currency": monthly_cost_data.get('currency', 'USD'),
+                "data": monthly_cost_data
+            },
+            "forecast": {
+                "status": forecast_status,
+                "forecast_total": forecast_total,
+                "currency": forecast_data.get('currency', 'USD'),
+                "data": forecast_data
+            }
+        }
+    }
+
+
+@app.get("/alerts/status")
+def get_alerts_status(ce_client=Depends(get_ce_client)):
+    """
+    Retorna status dos alertas (custo diário, mensal e forecast).
+    """
+    try:
+        return evaluate_cost_alerts(ce_client)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc))
 

@@ -4,6 +4,7 @@ import { useApplications } from '@/api/queries'
 import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton'
 import { CostMetrics } from '@/components/CostMetrics'
+import { AlertCard } from '@/components/AlertCard'
 import { useNavigate } from 'react-router-dom'
 import { useLanguage } from '@/contexts/LanguageContext'
 
@@ -98,6 +99,15 @@ export function Dashboard() {
           <p className="text-gray-400">{t('cost.usage')} e {t('cost.current')}</p>
         </div>
         <CostMetrics />
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.5 }}
+        className="mb-8"
+      >
+        <AlertCard />
       </motion.div>
 
       <motion.div

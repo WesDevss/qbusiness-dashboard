@@ -147,6 +147,19 @@ const translations = {
     'cost.total': 'Total',
     'cost.no.data': 'Sem dados disponíveis',
     'cost.no.permissions': 'Sem permissões para visualizar custos',
+
+    // Alerts
+    'alerts.title': 'Status dos Alertas',
+    'alerts.subtitle': 'Monitoramento financeiro do Amazon Q',
+    'alerts.daily': 'Custo diário',
+    'alerts.monthly': 'Custo mensal',
+    'alerts.forecast': 'Forecast',
+    'alerts.status.ok': 'OK',
+    'alerts.status.alert': 'ALERTA',
+    'alerts.limit': 'Limite',
+    'alerts.generated': 'Gerado em',
+    'alerts.loading': 'Carregando alertas...',
+    'alerts.error': 'Erro ao carregar alertas',
     
     // Common
     'common.loading': 'Carregando...',
@@ -289,6 +302,19 @@ const translations = {
     'cost.total': 'Total',
     'cost.no.data': 'No data available',
     'cost.no.permissions': 'No permissions to view costs',
+
+    // Alerts
+    'alerts.title': 'Alert Status',
+    'alerts.subtitle': 'Amazon Q financial monitoring',
+    'alerts.daily': 'Daily cost',
+    'alerts.monthly': 'Monthly cost',
+    'alerts.forecast': 'Forecast',
+    'alerts.status.ok': 'OK',
+    'alerts.status.alert': 'ALERT',
+    'alerts.limit': 'Limit',
+    'alerts.generated': 'Generated on',
+    'alerts.loading': 'Loading alerts...',
+    'alerts.error': 'Failed to load alerts',
     
     // Common
     'common.loading': 'Loading...',
