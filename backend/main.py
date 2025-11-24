@@ -5,7 +5,11 @@ from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 from collections import Counter
 from datetime import datetime, timedelta
 
-from aws_client import get_qbusiness_client, get_cost_explorer_client
+from backend.aws import get_qbusiness_client, get_cost_explorer_client
+from backend.alerts.cost import fetch_current_cost, handle_cost_errors
+from backend.alerts.forecast import fetch_cost_forecast, handle_forecast_errors
+from backend.alerts.service import evaluate_cost_alerts
+from backend.utils import clean_response
 
 app = FastAPI(
     title="Amazon Q Business API",
@@ -31,18 +35,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-def clean_response(response):
-    """Remove ResponseMetadata e retorna apenas os dados úteis"""
-    if isinstance(response, dict):
-        # Remove ResponseMetadata se existir
-        response.pop("ResponseMetadata", None)
-        # Retorna o conteúdo limpo
-        return response
-    return response
-
-
 def handle_aws_call(fn, *args, **kwargs):
     try:
         result = fn(*args, **kwargs)
